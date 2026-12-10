@@ -1,4 +1,5 @@
-"""Judges look at the lip reader's guesses and say how likely each one is.
+"""Judges look at the lip reader's guesses and say how likely each one is, and the Picker
+adds their opinions to the lip reader's own.
 
 Every judge has one method, score(context, sentences), which returns one
 log-probability per sentence, normalised over the list. A judge never writes text.
@@ -7,8 +8,8 @@ import json
 import math
 import urllib.request
 
-import settings
-from keys import key
+from nirob import settings
+from nirob.keys import key
 
 EXAMPLES = ("can you run the tests again and tell me what fails",
             "ok now make the button a bit bigger",
@@ -87,3 +88,25 @@ class JevJudge:
         answer = json.load(urllib.request.urlopen(request, timeout=settings.JEV_TIMEOUT))["answers"]["pick"]
         probs = answer["probabilities"]
         return _normalise([math.log(max(probs.get(str(i + 1), 0.0), 1e-9)) for i in range(len(sentences))])
+
+
+class Picker:
+    def __init__(self, mode=settings.MODE):
+        self.judges = []
+        if "llm" in mode:
+            self.judges.append((LLMJudge(), settings.WEIGHT_LLM))
+        if "jev" in mode:
+            self.judges.append((JevJudge(), settings.WEIGHT_JEV))
+
+    def pick(self, guesses, context=""):
+        """guesses: list of (sentence, lip score), best first. Returns the list re-ranked."""
+        sentences = [s for s, _ in guesses]
+        totals = _normalise([score for _, score in guesses])
+        for judge, weight in self.judges:
+            try:
+                scores = judge.score(context, sentences)
+            except Exception as err:  # a judge that fails must never block dictation
+                print(f"{type(judge).__name__} skipped: {type(err).__name__}")
+                continue
+            totals = [t + weight * s for t, s in zip(totals, scores)]
+        return sorted(zip(sentences, totals), key=lambda pair: -pair[1])

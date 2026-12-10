@@ -7,8 +7,8 @@ import urllib.parse
 import uuid
 import wave
 
-import settings
-from keys import key
+from nirob import settings
+from nirob.keys import key
 
 
 def as_wav(sound):

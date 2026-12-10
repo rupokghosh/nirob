@@ -12,8 +12,8 @@ import time
 
 import numpy as np
 
-import settings
-from tool import Tool
+from nirob import settings
+from nirob.tool import Tool
 
 FOLDER = os.path.join(settings.ROOT, "mine")
 SAID = os.path.join(FOLDER, "said.txt")  # one line per recording: file name, tab, sentence

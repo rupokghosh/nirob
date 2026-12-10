@@ -1,7 +1,7 @@
 """Every setting of the tool in one place."""
 import os
 
-ROOT = os.path.dirname(os.path.abspath(__file__))
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))  # the project folder, one above this file
 
 # Hold this key while you whisper; letting go inserts the sentence. Left or right, both work.
 # "option", "control", "command" or "fn". Shortcuts with the key (Option+arrow) still work as before.

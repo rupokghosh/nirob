@@ -12,7 +12,7 @@ import numpy as np
 from mediapipe.tasks import python as tasks
 from mediapipe.tasks.python import vision
 
-import settings
+from nirob import settings
 
 # Where right eye, left eye, nose tip and mouth centre sit on the standard 256 x 256 face.
 STANDARD = np.array([[102.07, 94.27], [156.36, 93.58], [129.0, 135.9], [129.31, 157.82]], dtype=np.float32)

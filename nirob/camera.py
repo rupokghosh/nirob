@@ -7,7 +7,7 @@ import time
 
 import cv2
 
-import settings
+from nirob import settings
 
 
 class Camera:

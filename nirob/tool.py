@@ -12,11 +12,11 @@ os.environ.setdefault("HF_HUB_DISABLE_PROGRESS_BARS", "1")
 
 import numpy as np
 
-import settings
-from camera import Camera
-from lipreader import LipReader
-from mouth import MouthCropper
-from pick import Picker
+from nirob import settings
+from nirob.camera import Camera
+from nirob.judges import Picker
+from nirob.lipreader import LipReader
+from nirob.mouth import MouthCropper
 
 
 def confidence(guesses):
@@ -56,8 +56,8 @@ class Tool:
         """Choose how a recording becomes text: "lips", "lips+jev", "lips+llm" or "whisper"."""
         self.picker = Picker(mode)  # whisper mode has no judges: the lips only check there
         if mode == "whisper" and self.hearer is None:
-            from hear import Hearer
-            from mic import Mic
+            from nirob.hear import Hearer
+            from nirob.mic import Mic
             self.hearer, self.mic = Hearer(), Mic()
         settings.MODE = mode
         if self.mic:

@@ -13,7 +13,7 @@ import torch
 import torch.nn.functional as F
 from torch import nn
 
-import settings
+from nirob import settings
 
 DIM, HEADS, VOCAB = 768, 12, 5049
 BLANK, END = 0, VOCAB - 1  # END also starts a sentence

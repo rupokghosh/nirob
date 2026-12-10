@@ -23,7 +23,7 @@ from PyObjCTools import AppHelper
 from Quartz import (CGEventCreateKeyboardEvent, CGEventKeyboardSetUnicodeString, CGEventPost, CGEventSetFlags,
                     kCGHIDEventTap)
 
-import settings
+from nirob import settings
 
 # Hotkeys: name -> the bit macOS sets in an event's flags while that key (left or right) is down.
 KEYS = {"option": 0x80000, "control": 0x40000, "command": 0x100000, "fn": 0x800000}
@@ -193,13 +193,13 @@ class App:
                 AppHelper.callAfter(self.show, "problem", str(problem))
 
     def load(self):
-        from tool import Tool  # the slow imports happen here, when the icon is already up
+        from nirob.tool import Tool  # the slow imports happen here, when the icon is already up
         self.tool = Tool()
         AppHelper.callAfter(self.first)
 
     def finish(self):
         """The recording is over: read it and type the sentence."""
-        from tool import report
+        from nirob.tool import report
         result = self.tool.understand(*self.tool.stop())
         if result.text:
             type_text(result.text + " ")
@@ -377,7 +377,7 @@ class App:
             self.add("Allow Nirob under Accessibility...",
                      lambda: NSWorkspace.sharedWorkspace().openURL_(NSURL.URLWithString_(ACCESSIBILITY)))
         if self.last:
-            from tool import confidence
+            from nirob.tool import confidence
             result = self.last
             self.line()
             self.add(f"Typed: {result.text}" if result.text else "Not sure, nothing typed. Click a guess to copy it:")

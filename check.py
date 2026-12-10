@@ -2,7 +2,7 @@
 to stop. Each recording is kept in samples/ with the sentence you said, so the tool can be
 tuned on you.
 
-    python check.py                  the mode from settings.py
+    python check.py                  the mode from nirob/settings.py
     python check.py --mode lips+jev  choose the mode: lips, lips+jev, lips+llm or whisper
 """
 import os
@@ -13,8 +13,8 @@ import wave
 import cv2
 import numpy as np
 
-import settings
-from tool import Tool, report
+from nirob import settings
+from nirob.tool import Tool, report
 
 
 def check():

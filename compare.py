@@ -16,8 +16,8 @@ import wave
 
 import numpy as np
 
-import settings
-from tool import Tool
+from nirob import settings
+from nirob.tool import Tool
 
 MODES = ("lips", "lips+jev", "lips+llm", "whisper")
 

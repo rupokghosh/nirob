@@ -7,7 +7,7 @@ import threading
 import numpy as np
 import sounddevice
 
-import settings
+from nirob import settings
 
 BLOCK = settings.MIC_RATE // 10  # the microphone hands over a tenth of a second at a time
 

@@ -22,7 +22,7 @@ The numbers come from `python compare.py` on ten recordings of silent mouthing (
 Whisper mode is the default and the one that works day to day. Truly silent mouthing is the
 open problem.
 
-Pick the mode in the menu bar, or set `MODE` in `settings.py`.
+Pick the mode in the menu bar, or set `MODE` in `nirob/settings.py`.
 
 ## Try it
 
@@ -58,10 +58,30 @@ Fork it and break it. Some places to start:
 - `python check.py --mode lips` records you in the terminal and shows what each step saw.
 - `python compare.py` scores all four modes on your recordings.
 - `python teach.py` and `python adapt.py` train the lip reader on your own mouth.
-- `judges.py` is where a better way to pick among the guesses would go.
-- `lipreader.py` is the whole network in one file, if you want to swap the model.
+- `nirob/judges.py` is where a better way to pick among the guesses would go.
+- `nirob/lipreader.py` is the whole network in one file, if you want to swap the model.
 
 If you make silent mouthing work better, open a pull request.
+
+## How the code is laid out
+
+```
+app.py            the Mac menu bar app
+check.py          try it in the terminal
+compare.py        score the four modes on saved recordings
+teach.py          record practice sentences
+adapt.py          train the lip reader on them
+nirob/            the pipeline
+  settings.py     every setting in one place
+  camera.py       the webcam
+  mic.py          the microphone
+  mouth.py        finds the face and cuts out the mouth
+  lipreader.py    the lip-reading network and its beam search
+  hear.py         sends a whisper to the speech model
+  judges.py       Jev and the local language model
+  tool.py         ties the steps together, in any of the four modes
+mac/              builds Nirob.app
+```
 
 ## What leaves your laptop
 

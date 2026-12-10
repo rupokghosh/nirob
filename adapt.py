@@ -17,9 +17,9 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-import settings
+from nirob import settings
 from compare import wrong
-from lipreader import BLANK, END, LipReader
+from nirob.lipreader import BLANK, END, LipReader
 from teach import FOLDER, recordings
 
 ROUNDS = 8       # times the lip reader goes through all training recordings
