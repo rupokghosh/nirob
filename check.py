@@ -2,9 +2,8 @@
 to stop. Each recording is kept in samples/ with the sentence you said, so the tool can be
 tuned on you.
 
-    python check.py                 lips only
-    python check.py --whisper       whisper mode: the microphone listens too
-    python check.py --mode jev+llm  choose the helpers: lips, llm, jev or jev+llm
+    python check.py                  the mode from settings.py
+    python check.py --mode lips+jev  choose the mode: lips, lips+jev, lips+llm or whisper
 """
 import os
 import sys
@@ -27,9 +26,9 @@ def check():
     while not tool.camera.live:
         time.sleep(0.02)
     os.makedirs("samples", exist_ok=True)
-    print(f"\nUsing camera {tool.camera.index}, helpers: {settings.MODE}. Ctrl+C to quit.")
-    if settings.WHISPER:
-        print(f"Whisper mode is on, microphone: {tool.mic.name}")
+    print(f"\nUsing camera {tool.camera.index}, mode: {settings.MODE}. Ctrl+C to quit.")
+    if settings.MODE == "whisper":
+        print(f"Microphone: {tool.mic.name}")
     while True:
         try:
             said = input("\nType the sentence you are going to say (or leave empty), then press Enter: ")
@@ -59,5 +58,4 @@ def check():
 if __name__ == "__main__":
     if "--mode" in sys.argv:
         settings.MODE = sys.argv[sys.argv.index("--mode") + 1]
-    settings.WHISPER = settings.WHISPER or "--whisper" in sys.argv
     check()

@@ -18,6 +18,7 @@ import torch
 import torch.nn.functional as F
 
 import settings
+from compare import wrong
 from lipreader import BLANK, END, LipReader
 from teach import FOLDER, recordings
 
@@ -25,17 +26,6 @@ ROUNDS = 8       # times the lip reader goes through all training recordings
 RATE = 2e-5      # size of each correction; small, because the lip reader already knows a lot
 TOGETHER = 4     # recordings looked at before each correction
 TEST_EVERY = 5   # every fifth recording is test only
-
-
-def wrong(said, got):
-    """How many words must be changed, added or removed to turn got into said."""
-    a, b = said.split(), got.split()
-    row = list(range(len(b) + 1))
-    for i, x in enumerate(a, 1):
-        corner, row[0] = row[0], i
-        for j, y in enumerate(b, 1):
-            corner, row[j] = row[j], min(row[j] + 1, row[j - 1] + 1, corner + (x != y))
-    return row[-1]
 
 
 def test(reader, clips):

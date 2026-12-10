@@ -7,8 +7,12 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 # "option", "control", "command" or "fn". Shortcuts with the key (Option+arrow) still work as before.
 HOTKEY = "option"
 
-# Which helpers fix the lip reader's guesses: "lips" (none), "llm", "jev" or "jev+llm".
-MODE = "jev"
+# How a recording becomes text. Four modes:
+#   "lips"      the lip reader alone
+#   "lips+jev"  the lip reader's guesses, and Jev picks the most likely one
+#   "lips+llm"  the lip reader's guesses, and a local language model picks the most likely one
+#   "whisper"   a speech service turns your whisper into words, and the lips check them
+MODE = "whisper"
 
 # Local language model. It scores each guess; it never writes text itself.
 LLM_MODEL = "mlx-community/Qwen2.5-3B-4bit"
@@ -28,7 +32,8 @@ GUESSES = 20
 
 # The lip reader's own confidence, per word (0 is certain, more negative is less sure).
 # Below MIN_CONFIDENCE the tool types nothing and shows its guesses instead of typing nonsense.
-# From SURE_CONFIDENCE up, the lips read the clip well (used by whisper mode, see below).
+# From SURE_CONFIDENCE up, the lips read the clip well. Whisper mode needs that much before it
+# types from the lips alone, when the microphone heard nothing.
 MIN_CONFIDENCE = -0.95
 SURE_CONFIDENCE = -0.5
 
@@ -51,8 +56,7 @@ REST_SECONDS = 120        # camera and microphone stay on this long after a sent
 
 # Whisper mode. The microphone listens while you record, and the speech service AssemblyAI
 # turns a faint whisper into text. The sound of each recording is sent to that service.
-# With whisper mode off, the microphone is never opened and only the lips are read.
-WHISPER = True
+# In the three lips modes the microphone is never opened.
 HEAR_URL = "https://sync.assemblyai.com/v1/transcribe"
 HEAR_MODEL = "universal-3-6-pro"
 HEAR_TIMEOUT = 5          # seconds; when the service is slow or offline the lips decide alone

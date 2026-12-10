@@ -1,87 +1,77 @@
-# Nirob
+# Nirob (নীরব)
 
-Nirob (নীরব, Bangla for "silent") is a small Mac menu bar app for dictating quietly, for
-example when talking to an AI assistant in a public place.
+**Say it without saying it.**
 
-Hold Option, whisper at the laptop, let go. The sentence is typed where the cursor is.
+Nirob means "silent" in Bangla. It is a Mac menu bar app for talking to your computer in
+public without being heard. Hold Option, whisper or mouth a sentence at your laptop, let go,
+and the sentence is typed where your cursor is.
 
-## How it works
+It is also a small research playground: one lip-reading model and four ways to turn what it
+sees into text.
 
-1. While Option is held, the microphone records the whisper and the camera records the mouth.
-2. The sound goes to the AssemblyAI speech service, which returns the words.
-3. A lip reader (Auto-AVSR) reads the mouth on the laptop and checks the heard words against it.
-   Words from a voice next to you are not on your lips, so they are cut.
-4. The words that pass are typed at the cursor.
+## The four modes
 
-A small pill at the bottom of the screen shows each step: opening the camera, listening,
-reading, and the sentence that was typed.
+| Mode | How a recording becomes text | Words wrong |
+|---|---|---|
+| `lips` | The lip reader alone (Auto-AVSR, runs on the laptop) | 52% |
+| `lips+jev` | Jev picks the most likely of the lip reader's 20 guesses | 51% |
+| `lips+llm` | A local language model picks the most likely of the 20 guesses | 52% |
+| `whisper` | A speech model hears your whisper, and the lips check that it was you | not measured yet |
 
-If the microphone hears nothing, the lips are used alone, and only when the lip reader is
-very sure. On ten test recordings of silent mouthing the lip reader got 42 of 80 words wrong,
-so the whisper does most of the work.
+The numbers come from `python compare.py` on ten recordings of silent mouthing (80 words).
+Whisper mode is the default and the one that works day to day. Truly silent mouthing is the
+open problem.
 
-## What leaves the laptop
+Pick the mode in the menu bar, or set `MODE` in `settings.py`.
 
-- The sound of each recording is sent to AssemblyAI.
-- If the Jev helper is on, the lip reader's text guesses are sent to Jev.
-- The video never leaves the laptop.
-- With whisper mode switched off in the menu, the microphone is never opened.
+## Try it
 
-## Setup
-
-This needs a Mac with Apple silicon, Python 3 and Go.
+You need a Mac with Apple silicon, Python 3 and Go.
 
 ```bash
-python3 -m venv .venv
-./.venv/bin/pip install -r requirements.txt
+git clone https://github.com/rupokghosh/nirob && cd nirob
+python3 -m venv .venv && ./.venv/bin/pip install -r requirements.txt
 ```
 
-Put these four files in a folder called `models/`:
+Put these files in a folder called `models/`:
 
 | File | From |
 |---|---|
-| `vsr_trlrs2lrs3vox2avsp_base.pth` | The model list of https://github.com/mpc001/auto_avsr (about 1 GB, for personal and research use) |
-| `unigram5000_units.txt` | https://raw.githubusercontent.com/mpc001/auto_avsr/main/spm/unigram/unigram5000_units.txt |
-| `20words_mean_face.npy` | https://raw.githubusercontent.com/mpc001/auto_avsr/main/preparation/detectors/mediapipe/20words_mean_face.npy |
-| `blaze_face_short_range.tflite` | https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite |
+| `vsr_trlrs2lrs3vox2avsp_base.pth` | The model list at [mpc001/auto_avsr](https://github.com/mpc001/auto_avsr) (about 1 GB) |
+| `unigram5000_units.txt` | [auto_avsr/spm/unigram](https://raw.githubusercontent.com/mpc001/auto_avsr/main/spm/unigram/unigram5000_units.txt) |
+| `20words_mean_face.npy` | [auto_avsr/preparation](https://raw.githubusercontent.com/mpc001/auto_avsr/main/preparation/detectors/mediapipe/20words_mean_face.npy) |
+| `blaze_face_short_range.tflite` | [MediaPipe face detector](https://storage.googleapis.com/mediapipe-models/face_detector/blaze_face_short_range/float16/latest/blaze_face_short_range.tflite) |
 
-Put the API keys in a file called `.env` in this folder. This file is not in the repository.
-
-```
-ASSEMBLYAI_API_KEY=...
-JEV_API_KEY=...
-```
-
-The Jev key is only needed for the Jev helper. Set `MODE = "lips"` in `settings.py` to run without it.
-
-Build the app and open it:
+Put your keys in a file called `.env`. Whisper mode needs `ASSEMBLYAI_API_KEY`, and
+`lips+jev` needs `JEV_API_KEY`. The `lips` and `lips+llm` modes need no key.
 
 ```bash
-./mac/build.sh
-open Nirob.app
+./mac/build.sh && open Nirob.app
 ```
 
-macOS asks for three permissions the first time: Camera, Microphone and Accessibility.
-Accessibility is what lets Nirob see the Option key and type the sentence.
+macOS asks for Camera, Microphone and Accessibility the first time.
 
-## Files
+## Play with it
 
-| File | What it does |
-|---|---|
-| `app.py` | The menu bar app: the hotkey, the pill, the menu, typing at the cursor |
-| `tool.py` | Everything between pressing the key and having a sentence |
-| `camera.py`, `mic.py` | The webcam and the microphone |
-| `mouth.py` | Finds the face and cuts out the mouth |
-| `lipreader.py` | The Auto-AVSR network in plain PyTorch, with beam search |
-| `hear.py` | Sends a recording to AssemblyAI |
-| `judges.py`, `pick.py` | Helpers that pick the most likely of the lip reader's guesses (Jev, a local language model) |
-| `settings.py` | Every setting in one place |
-| `check.py` | A test in the terminal, without the hotkey and without typing |
-| `teach.py`, `adapt.py` | Record practice sentences and train the lip reader on your own mouth |
-| `mac/` | The Go launcher and the script that builds `Nirob.app` |
+Fork it and break it. Some places to start:
 
-## Credits
+- `python check.py --mode lips` records you in the terminal and shows what each step saw.
+- `python compare.py` scores all four modes on your recordings.
+- `python teach.py` and `python adapt.py` train the lip reader on your own mouth.
+- `judges.py` is where a better way to pick among the guesses would go.
+- `lipreader.py` is the whole network in one file, if you want to swap the model.
 
-- Lip reading model and weights: Auto-AVSR by Ma et al. (https://github.com/mpc001/auto_avsr)
-- Face finder: MediaPipe
-- Speech to text: AssemblyAI
+If you make silent mouthing work better, open a pull request.
+
+## What leaves your laptop
+
+The video never does. In whisper mode the sound of each recording goes to AssemblyAI. In
+`lips+jev` the lip reader's text guesses go to Jev. In `lips` and `lips+llm` nothing leaves.
+
+## Credits and license
+
+The lip-reading model is [Auto-AVSR](https://github.com/mpc001/auto_avsr) by Ma et al. Its
+weights have their own terms and are not part of this repository. The face finder is
+MediaPipe and the speech model is AssemblyAI.
+
+The code here is under the MIT license.

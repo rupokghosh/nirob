@@ -31,7 +31,7 @@ def teach():
     done = recordings()
     sentences = [line.strip() for line in open(SENTENCES) if line.strip()]
     todo = [s for s in sentences if s not in {sentence for _, sentence in done}]
-    settings.MODE, settings.WHISPER = "lips", False  # no helpers and no microphone are needed here
+    settings.MODE = "lips"  # no helpers and no microphone are needed here
     tool = Tool()
     try:
         tool.wake()

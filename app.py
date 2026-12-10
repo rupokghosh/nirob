@@ -30,11 +30,12 @@ KEYS = {"option": 0x80000, "control": 0x40000, "command": 0x100000, "fn": 0x8000
 MODIFIERS = 0x80000 | 0x40000 | 0x100000 | 0x20000 | 0x800000  # those four and Shift
 HOLD_SECONDS = 0.2  # the key must be held alone this long, so shortcuts like Option+arrow start nothing
 BACKSPACE = 51
-MODES = {"lips": "Lips only", "llm": "Local language model", "jev": "Jev", "jev+llm": "Jev and local language model"}
+MODES = {"lips": "Lips only", "lips+jev": "Lips + Jev", "lips+llm": "Lips + local language model",
+         "whisper": "Whisper: lips + microphone"}
 # What the menu bar shows in each state: (picture, the line at the top of the menu).
 STATES = {"loading": ("hourglass", "Loading..."),
           "waiting": ("exclamationmark.triangle", ""),  # the line says what is missing
-          "ready": ("mouth", f"Hold {settings.HOTKEY} and whisper. Let go to insert."),
+          "ready": ("mouth", f"Hold {settings.HOTKEY} and speak. Let go to insert."),
           "starting": ("camera", "Opening the camera..."),
           "recording": ("mouth.fill", "Recording. Let go to insert."),  # shown in red
           "thinking": ("ellipsis", "Reading..."),
@@ -171,9 +172,8 @@ class App:
         self.menu.setDelegate_(self.bridge)  # the menu is filled each time it opens
         self.item.setMenu_(self.menu)
         self.show("loading")
-        if os.path.exists(CHOICES):
-            for name, value in json.load(open(CHOICES)).items():
-                setattr(settings, name, value)
+        if os.path.exists(CHOICES) and json.load(open(CHOICES)).get("MODE") in MODES:
+            settings.MODE = json.load(open(CHOICES))["MODE"]
         # Typing and the hotkey both need the Accessibility permission. This makes macOS ask for it.
         AXIsProcessTrustedWithOptions({kAXTrustedCheckOptionPrompt: True})
         threading.Thread(target=self.work, daemon=True).start()
@@ -213,15 +213,15 @@ class App:
         if result.text:
             self.pill.say(result.text, NSColor.systemGreenColor, 2.5)
         else:
-            quiet = settings.WHISPER and not result.heard
+            quiet = settings.MODE == "whisper" and not result.heard
             self.pill.say("Did not hear you. Whisper a little louder." if quiet else "Did not catch that",
                           NSColor.systemOrangeColor, 3)
 
-    def choose(self, change):
-        """Run a menu choice that can be slow (loading a model, opening the microphone), then remember it."""
+    def choose(self, mode):
+        """A mode was picked in the menu. Switching can be slow (loading a model, opening the microphone)."""
         def job():
-            change()
-            json.dump({"MODE": settings.MODE, "WHISPER": settings.WHISPER}, open(CHOICES, "w"))
+            self.tool.set_mode(mode)
+            json.dump({"MODE": mode}, open(CHOICES, "w"))
         self.jobs.put(job)
 
     # ------------------------------------------------------------ the main thread
@@ -265,7 +265,7 @@ class App:
             self.show("ready")
             if not self.greeted:
                 self.greeted = True
-                self.pill.say(f"Nirob is ready. Hold {settings.HOTKEY} and whisper.", NSColor.systemGreenColor, 4)
+                self.pill.say(f"Nirob is ready. Hold {settings.HOTKEY} and speak.", NSColor.systemGreenColor, 4)
 
     def toggle(self):
         """The one button. Start a recording, or end it and insert the sentence."""
@@ -387,20 +387,16 @@ class App:
                 heard = " ".join(word for word, _ in result.heard)
                 self.add(f"    Heard: {heard}", lambda: copy(heard))
             if result.guesses:
-                needed = settings.SURE_CONFIDENCE if settings.WHISPER else settings.MIN_CONFIDENCE
+                needed = settings.SURE_CONFIDENCE if settings.MODE == "whisper" else settings.MIN_CONFIDENCE
                 self.add(f"    Lip confidence {confidence(result.guesses):.2f} (lips alone are typed from {needed})")
             if self.typed:
                 self.add("Undo the last sentence", self.undo)
         if self.tool and self.state in ("ready", "problem"):
             self.line()
-            helpers = NSMenu.alloc().init()
-            helpers.setAutoenablesItems_(False)
+            self.add("Mode")
             for mode, title in MODES.items():
-                self.add(title, lambda mode=mode: self.choose(lambda: self.tool.set_mode(mode)), settings.MODE == mode, helpers)
-            self.add(f"Helpers: {MODES[settings.MODE]}", lambda: None).setSubmenu_(helpers)
-            microphone = f" ({self.tool.mic.name})" if settings.WHISPER and self.tool.mic.name else ""
-            self.add("Whisper mode" + microphone, lambda: self.choose(lambda: self.tool.set_whisper(not settings.WHISPER)),
-                     settings.WHISPER)
+                microphone = f" ({self.tool.mic.name})" if mode == settings.MODE == "whisper" and self.tool.mic.name else ""
+                self.add("    " + title + microphone, lambda mode=mode: self.choose(mode), settings.MODE == mode)
             if self.tool.camera.on:
                 self.add("Switch the camera off now", self.rest)
         self.line()

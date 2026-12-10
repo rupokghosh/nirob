@@ -1,5 +1,5 @@
-"""Everything between pressing the key and having a sentence. The Mac app (app.py) and the
-terminal test (check.py) both use this."""
+"""Everything between pressing the key and having a sentence, in any of the four modes. The
+Mac app (app.py), the terminal test (check.py) and the comparison (compare.py) all use this."""
 import math
 import os
 import subprocess
@@ -51,27 +51,23 @@ class Tool:
         self.mic = self.hearer = None
         self.pool = ThreadPoolExecutor(1)
         self.set_mode(settings.MODE)
-        self.set_whisper(settings.WHISPER)
 
     def set_mode(self, mode):
-        """Choose the helpers: "lips", "llm", "jev" or "jev+llm"."""
-        self.picker = Picker(mode)
-        settings.MODE = mode
-
-    def set_whisper(self, on):
-        if on and self.hearer is None:
+        """Choose how a recording becomes text: "lips", "lips+jev", "lips+llm" or "whisper"."""
+        self.picker = Picker(mode)  # whisper mode has no judges: the lips only check there
+        if mode == "whisper" and self.hearer is None:
             from hear import Hearer
             from mic import Mic
             self.hearer, self.mic = Hearer(), Mic()
-        settings.WHISPER = on
+        settings.MODE = mode
         if self.mic:
-            self.mic.open() if on and self.camera.on else self.mic.close()
+            self.mic.open() if mode == "whisper" and self.camera.on else self.mic.close()
 
     def wake(self):
         """Camera on, and in whisper mode the microphone too. Raises RuntimeError when no
         camera gives a picture (for example before macOS has allowed the camera)."""
         self.camera.open()
-        if settings.WHISPER:
+        if settings.MODE == "whisper":
             self.mic.open()
 
     def sleep(self):
@@ -82,34 +78,39 @@ class Tool:
 
     def start(self):
         self.camera.start()
-        if settings.WHISPER:
+        if settings.MODE == "whisper":
             self.mic.start()
             self.pool.submit(self.hearer.connect)  # the line to the speech service opens while you speak
 
     def stop(self):
         """Returns the recording: (what the camera saw, what the microphone heard or None)."""
         looks = self.camera.stop()
-        return looks, (self.mic.stop() if settings.WHISPER else None)
+        return looks, (self.mic.stop() if settings.MODE == "whisper" else None)
 
     def understand(self, looks, sound):
-        result, started = Result(), time.monotonic()
+        """From what the camera saw (and the microphone heard) to a Result."""
+        return self.decide(self.cropper.crops(looks) if len(looks) >= settings.MIN_FRAMES else None, sound)
+
+    def decide(self, crops, sound=None, careful=True):
+        """crops: the mouth pictures, or None. sound: the recording in whisper mode.
+        careful=False gives the mode's best answer even when it is not sure (for compare.py)."""
+        result, started = Result(crops=crops), time.monotonic()
+        whisper = settings.MODE == "whisper"
         # The speech service answers over the internet; let it work while the lips are read here.
-        listening = self.pool.submit(self.hearer.hear, sound) if sound is not None and len(sound) else None
-        if len(looks) >= settings.MIN_FRAMES:
-            result.crops = self.cropper.crops(looks)
-        if result.crops is not None:
-            result.guesses = self.reader.read(result.crops)
+        listening = self.pool.submit(self.hearer.hear, sound) if whisper and sound is not None and len(sound) else None
+        if crops is not None:
+            result.guesses = self.reader.read(crops)
         result.lip_seconds = time.monotonic() - started
         if listening:
             try:
                 result.heard = listening.result()
             except Exception as problem:
                 print(f"(the speech service did not answer: {problem})")
-        result.loud = self.mic.level if sound is not None else None
+        result.loud = self.mic.level if whisper else None
         result.text, result.source = self.trust(result), "heard"
         # Lips alone are often wrong. In whisper mode they are typed only when they read the clip well;
         # typing nothing is better than typing a sentence you did not say.
-        needed = settings.SURE_CONFIDENCE if settings.WHISPER else settings.MIN_CONFIDENCE
+        needed = (settings.SURE_CONFIDENCE if whisper else settings.MIN_CONFIDENCE) if careful else -math.inf
         if not result.text and result.guesses and confidence(result.guesses) >= needed:
             context = clipboard() if settings.CLIPBOARD_AS_CONTEXT else ""
             result.text, result.source = self.picker.pick(result.guesses, context)[0][0], "lips"
@@ -161,12 +162,12 @@ def report(result):
         for sentence, score in result.guesses[:3]:
             print(f"  lips  {score:7.2f}  {sentence}")
         if result.guesses:
-            needed = settings.SURE_CONFIDENCE if settings.WHISPER else settings.MIN_CONFIDENCE
+            needed = settings.SURE_CONFIDENCE if settings.MODE == "whisper" else settings.MIN_CONFIDENCE
             print(f"  lips confidence {confidence(result.guesses):.2f} (lips alone are typed from {needed})")
     if result.heard:
         sure = sum(sure for _, sure in result.heard) / len(result.heard)
         fits = "" if result.heard_fit is None else f"   (the kept words fit the lips: {result.heard_fit:.2f})"
         print(f"  heard {sure:7.2f}  {' '.join(word for word, _ in result.heard)}{fits}")
-    elif settings.WHISPER:
+    elif settings.MODE == "whisper":
         print(f"  heard nothing (microphone level {result.loud or 0:.3f} of 1)")
     print(f"  TYPED ({result.source}): {result.text}" if result.text else "  Not sure, nothing typed.")
