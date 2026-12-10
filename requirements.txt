@@ -1,0 +1,9 @@
+torch
+numpy
+opencv-python
+mediapipe
+sounddevice
+mlx-lm
+pyobjc-framework-Cocoa
+pyobjc-framework-Quartz
+pyobjc-framework-ApplicationServices

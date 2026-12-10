@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>CFBundleName</key>
+	<string>Nirob</string>
+	<key>CFBundleIdentifier</key>
+	<string>local.nirob</string>
+	<key>CFBundleExecutable</key>
+	<string>launcher</string>
+	<key>CFBundlePackageType</key>
+	<string>APPL</string>
+	<key>CFBundleShortVersionString</key>
+	<string>1.0</string>
+	<key>LSUIElement</key>
+	<true/>
+	<key>NSCameraUsageDescription</key>
+	<string>Nirob reads your lips through the camera. The video stays on this Mac.</string>
+	<key>NSMicrophoneUsageDescription</key>
+	<string>In whisper mode, Nirob listens to your whisper and sends that sound to the speech service.</string>
+</dict>
+</plist>

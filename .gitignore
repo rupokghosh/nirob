@@ -1,0 +1,18 @@
+# API keys
+.env
+
+# Recordings of my face and voice, and what I dictated
+samples/
+mine/
+check.png
+app.log
+choices.json
+
+# Downloaded model files (see the README for where they come from)
+models/
+
+# Built or installed on each machine
+.venv/
+__pycache__/
+Nirob.app/
+.DS_Store

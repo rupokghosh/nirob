@@ -1,0 +1,120 @@
+can you run the tests again and tell me what fails
+what does this error mean
+make the button a little bigger
+thanks that works now
+please add a dark mode to the settings page
+why is the build so slow today
+open the file and show me the first function
+i think the bug is in the login code
+can you explain how this part works
+write a short summary of the changes
+do not change anything else in that file
+that is not what i meant try again
+move this function into a new file
+how many users signed up last week
+fix the typo in the second paragraph
+can you make it faster without breaking anything
+show me the difference before you commit
+push the branch and open a pull request
+what would you do if you were me
+give me three options and pick the best one
+i want the page to load in under a second
+remove the old code we do not need it
+rename the variable to something more clear
+is there a simpler way to do this
+check if the server is still running
+add a test for the empty case
+the colors look wrong on my phone
+please keep the answer short
+which library should we use for the charts
+i changed my mind go back to the first version
+search the web for the latest numbers
+read the whole document before you answer
+what is the weather like tomorrow morning
+remind me to call my mother at five
+send a message to the team about the delay
+book a table for two on friday evening
+how long does it take to drive to the airport
+i need a recipe with chicken and rice
+play some quiet music while i work
+turn off the lights in the living room
+what time does the meeting start
+put milk and bread on the shopping list
+translate this sentence into french
+how do you spell that word
+tell me a joke about programmers
+what is the capital of australia
+wake me up at seven thirty
+my flight leaves on thursday afternoon
+is the museum open on mondays
+i would like a coffee with no sugar
+where did i leave my keys
+thank you very much for your help
+good morning how did you sleep
+see you later this evening
+i am sorry i am running late
+could you say that again more slowly
+it was a pleasure to meet you
+have a wonderful weekend with your family
+that sounds like a very good plan
+i do not agree with that at all
+we should probably leave before it rains
+the movie was better than i expected
+my brother lives in a small village
+she bought a yellow jacket yesterday
+they have been friends for fifteen years
+he never finishes what he starts
+the children are playing in the garden
+we walked along the river for an hour
+both of them forgot the password
+the first chapter is the hardest one
+every problem has more than one answer
+nobody knows why the machine stopped
+this picture shows a boat on the water
+the paper was published four months ago
+fresh vegetables are cheaper at the market
+please wash your hands before dinner
+the shop closes early on sunday
+which bus goes to the university
+i forgot to charge my phone again
+the baby finally fell asleep
+five people voted for the other proposal
+maybe we can finish this job by wednesday
+you should measure it before you buy it
+the window was open the whole night
+write down the phone number for me
+the price went up by ten percent
+our neighbor has a very loud dog
+put the heavy boxes on the bottom shelf
+the view from the mountain was beautiful
+i usually have breakfast at home
+what are you thinking about right now
+let us start from the beginning
+that depends on how much time we have
+this is the best pizza in the city
+whatever you choose is fine with me
+there is no easy way to say this
+the game begins in thirty minutes
+focus on one thing at a time
+try to describe the problem in your own words
+i will be back in a few minutes
+ok now do the same for the other page
+looks good ship it
+wait stop that is the wrong folder
+yes go ahead
+no leave it as it is
+what changed since yesterday
+make a plan first then show me
+use the same style as the rest of the code
+can you check my math on this
+why did that command fail
+update the read me with the new steps
+keep going until all the tests pass
+show me only the important parts
+how much will this cost each month
+compare these two approaches for me
+draft a polite reply to this email
+shorten it to five bullet points
+which one is more likely to work
+find every place where we call this function
+that was much better thank you
