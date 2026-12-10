@@ -1,4 +1,4 @@
-"""Nirob (Bangla for "silent"), the Mac menu bar app. Hold the hotkey: the camera opens. Whisper
+"""Nirob, the Mac menu bar app. Hold the hotkey: the camera opens. Whisper
 a sentence at it and let go. The sentence is typed where the cursor is.
 
 Open "Nirob.app" (made by mac/build.sh), or run this file: python app.py

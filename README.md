@@ -1,10 +1,10 @@
-# Nirob (নীরব)
+# Nirob
 
 **Say it without saying it.**
 
-Nirob means "silent" in Bangla. It is a Mac menu bar app for talking to your computer in
-public without being heard. Hold Option, whisper or mouth a sentence at your laptop, let go,
-and the sentence is typed where your cursor is.
+Nirob is a Mac menu bar app for talking to your computer in public without being heard.
+Hold Option, whisper or mouth a sentence at your laptop, let go, and the sentence is typed
+where your cursor is.
 
 It is also a small research playground: one lip-reading model and four ways to turn what it
 sees into text.
