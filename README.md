@@ -51,6 +51,18 @@ Put your keys in a file called `.env`. Whisper mode needs `ASSEMBLYAI_API_KEY`, 
 
 macOS asks for Camera, Microphone and Accessibility the first time.
 
+## Use it
+
+1. Click where you want the text to go.
+2. Hold **Option** (left or right). A small pill at the bottom of the screen says "Opening the
+   camera..." and then "Listening".
+3. Whisper your sentence at the laptop.
+4. Let go. The pill shows the sentence and it is typed at your cursor.
+
+Shortcuts such as Option+arrow still work: Nirob only starts when Option is held alone. The
+mouth icon in the menu bar has the rest: the four modes, undo for the last sentence, what the
+lips and the microphone each understood, and "Open when I log in".
+
 ## Play with it
 
 Fork it and break it. Some places to start:
